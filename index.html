@@ -1920,6 +1920,13 @@ function insertText(t){
   if(!ok){ codeEl.setRangeText(t,codeEl.selectionStart,codeEl.selectionEnd,'end'); codeEl.dispatchEvent(new Event('input')); }
   acSuppress=false;
 }
+function dupLines(down){
+  const v=codeEl.value, a=codeEl.selectionStart, b=codeEl.selectionEnd;
+  const ls=v.lastIndexOf('\n',a-1)+1; let le=v.indexOf('\n',(b>a&&v[b-1]==='\n')?b-1:b); if(le<0) le=v.length;
+  const block=v.slice(ls,le);
+  codeEl.setSelectionRange(le,le); insertText('\n'+block);
+  const off=down?block.length+1:0; codeEl.setSelectionRange(a+off,b+off);
+}
 function deleteSel(){ acSuppress=true; let ok=false; try{ok=document.execCommand('delete');}catch(e){} if(!ok){codeEl.setRangeText('',codeEl.selectionStart,codeEl.selectionEnd,'end'); codeEl.dispatchEvent(new Event('input'));} acSuppress=false; }
 /* autocomplete */
 const acEl=$('ac'), editorEl=$('editor');
@@ -1998,6 +2005,7 @@ codeEl.addEventListener('scroll',()=>{ if(!acEl.hidden) acPlace(); });
 codeEl.addEventListener('keyup',e=>{ if(['ArrowLeft','ArrowRight','Home','End','PageUp','PageDown'].includes(e.key)) acClose(); });
 codeEl.addEventListener('keydown',e=>{
   if(codeEl.readOnly) return;
+  if(e.altKey&&e.shiftKey&&!e.ctrlKey&&!e.metaKey&&(e.key==='ArrowDown'||e.key==='ArrowUp')){ e.preventDefault(); acClose(); dupLines(e.key==='ArrowDown'); return; }
   if(!acEl.hidden){
     if(e.key==='ArrowDown'){ e.preventDefault(); acMove(1); return; }
     if(e.key==='ArrowUp'){ e.preventDefault(); acMove(-1); return; }
