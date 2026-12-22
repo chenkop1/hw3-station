@@ -428,6 +428,7 @@ details.e-steps summary:hover{color:var(--text)}
 .ed-resize span{width:56px;height:4px;border-radius:3px;background:var(--line-strong);transition:background .15s,width .15s}
 .ed-resize:hover span,.ed-resize.drag span{background:var(--accent);width:80px}
 body.resizing-v{cursor:row-resize;user-select:none}
+pre,code,kbd,samp,textarea,input,.hl,.mcq-code{font-variant-ligatures:none!important;font-feature-settings:"liga" 0,"calt" 0,"dlig" 0!important}
 
 </style>
 </head>
@@ -1496,13 +1497,13 @@ const QUESTIONS=[
 { id:8, module:'לוח השנה הגלקטי', icon:'📅', title:'שנה מעוברת',
   story:`שנה מעוברת בלוח הגרגוריאני היא שנה שיש בה 366 ימים (יש בה 29 בפברואר). שנה היא מעוברת אם היא מתחלקת ב-4 ו<b>לא</b> מתחלקת ב-100, <b>או</b> אם היא מתחלקת ב-400. כתבו תוכנית הקולטת שנה ומדפיסה ${C('leap')} אם היא מעוברת, ואחרת ${C('not leap')}.`,
   tasks:[
-   { id:'q8a', prompts:['year='], kind:'code', label:'א · עם not', starter:'', sub:`<b>א.</b> כתבו את התנאי כך שיופיע בו האופרטור ${C('not')}.`,
-     require:[{name:'not',msg:'חובה להשתמש באופרטור not'}],
-     hint:`"לא מתחלקת ב-100" אפשר לכתוב כ-${C('not year % 100 == 0')}. חשבו איפה צריך סוגריים כשמשלבים and ו-or.`,
+   { id:'q8a', prompts:['year='], kind:'code', label:'א · בלי not', starter:'', sub:`<b>א.</b> כתבו את התוכנית. אסור להשתמש ב-${C('not')}.`,
+     forbid:[{name:'not',msg:'בסעיף הזה אסור להשתמש ב-not'}],
+     hint:`"לא מתחלקת ב-100" זה בדיוק ${C('year % 100 != 0')}. חשבו איפה צריך סוגריים כשמשלבים and ו-or.`,
      tests:[T([2024],'leap',1),T([1900],'not leap',1),T([2000],'leap',1),T([2023],'not leap'),T([2100],'not leap'),T([2400],'leap'),T([1996],'leap')] },
-   { id:'q8b', prompts:['year='], kind:'code', label:'ב · בלי not', starter:'', sub:`<b>ב.</b> כתבו את אותו התנאי שוב, הפעם <b>בלי</b> ${C('not')}.`,
-     forbid:[{name:'not',msg:'אסור להשתמש ב-not'}],
-     hint:`איזה אופרטור השוואה הוא ההפך של ${C('==')}?`,
+   { id:'q8b', prompts:['year='], kind:'code', label:'ב · עם not', starter:'', sub:`<b>ב.</b> בפייתון יש עוד דרך לכתוב "לא": המילה ${C('not')} הופכת תנאי (${C('True')} הופך ל-${C('False')} ולהפך). לדוגמה, ${C('not year % 100 == 0')} זה אותו דבר כמו ${C('year % 100 != 0')}. כתבו את אותו התנאי שוב, והפעם החליפו את ה-${C('!=')} ב-${C('not')}.`,
+     require:[{name:'not',msg:'חובה להשתמש באופרטור not'}],
+     hint:`כתבו ${C('not')} לפני ההשוואה עם ${C('==')}, למשל ${C('not year % 100 == 0')}.`,
      tests:[T([2024],'leap',1),T([1900],'not leap',1),T([2000],'leap',1),T([2023],'not leap'),T([2100],'not leap'),T([2400],'leap'),T([1996],'leap')] }
   ]},
 { id:9, module:'מזהה התווים', icon:'🔤', title:'אות קטנה',
