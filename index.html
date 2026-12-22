@@ -2188,7 +2188,7 @@ function readAsHtml(s){ return esc(s).replace(/\u0001/g,'<span class="impl">(</s
 function newEntry(tc,k){
   const el=document.createElement('div'); el.className='entry cur';
   el.innerHTML=`<div class="e-head"><span class="e-title">בדיקה ${k+1}</span><span class="e-vals">קלט: <code>${esc(tc.in.join(', '))}</code></span></div><div class="e-body"></div><details class="e-steps"><summary>מה קרה בקוד, שורה אחרי שורה</summary><div class="e-steps-list"></div></details><div class="e-verdict"></div>`;
-  logEl.appendChild(el); el.scrollIntoView({block:'nearest'}); return el;
+  logEl.appendChild(el); return el;
 }
 function valHtml(v){ return esc(pyRepr(v)); }
 function addStep(entry,ev){
