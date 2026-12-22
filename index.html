@@ -2584,7 +2584,8 @@ function mcqWidget(container,id,def,onChange){
     fb.hidden=false;
     if(s.choice!==def.correct){ fb.className='fb bad'; fb.innerHTML='✗ זו לא התשובה הנכונה. קראו שוב את הקוד או את השאלה, ונסו תשובה אחרת.'; }
     else if(len<MIN_EXPLAIN){ fb.className='fb info'; fb.innerHTML='✓ התשובה נכונה! עכשיו כתבו הסבר קצר במילים שלכם, כדי שהמורה יראה שהבנתם.'; }
-    else { fb.className='fb ok'; fb.innerHTML='✓ נכון, וההסבר שלכם נשמר.'+(def.why?`<br><b>הסבר מלא:</b> ${esc(def.why)}`:''); }
+    else { fb.className='fb ok'; fb.innerHTML='✓ נכון, וההסבר שלכם נשמר.'+(def.why?`<br><b>הסבר מלא:</b> ${esc(def.why)}`:'')+(container.dataset.next?'<div class="row-actions" style="margin-top:10px"><button type="button" class="btn primary" data-a="next">לסעיף הבא ←</button></div>':'');
+      const nb=fb.querySelector('[data-a="next"]'); if(nb) nb.onclick=()=>{ const nx=nextTarget(); if(nx) nx(); else nextModal('',''); }; }
   };
   container.querySelector('.opts').addEventListener('click',e=>{ const b=e.target.closest('.opt'); if(!b) return; const s=state.mcq[id]=Object.assign({},state.mcq[id]||{}); s.choice=+b.dataset.k; s.checked=false; save(); paint(); onChange&&onChange(); });
   ta.addEventListener('input',()=>{ const s=state.mcq[id]=Object.assign({},state.mcq[id]||{}); s.text=ta.value; save(); const was=s.checked; paint(); if(was) onChange&&onChange(); });
@@ -2597,6 +2598,7 @@ function mcqWidget(container,id,def,onChange){
 }
 function renderMcqCard(){
   const card=$('mcqCard'); card.hidden=false;
+  card.dataset.next='1';
   let doneBefore=taskDone(task); const t=task;
   mcqWidget(card,t.id,t,(checked)=>{
     refreshStatus();
