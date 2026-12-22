@@ -8,7 +8,7 @@
 <script>try{const d=document.documentElement,ls=localStorage;
 if(ls.getItem('hwStation.skin')==='light')d.setAttribute('data-skin','light');
 const z=parseFloat(ls.getItem('hwStation.zoom'));if(z>0)d.style.setProperty('--ui-zoom',z);
-const w=parseInt(ls.getItem('hwStation.panelW'),10);if(w>0)d.style.setProperty('--panel-w',w+'px');}catch(e){}</script>
+const w=parseInt(ls.getItem('hwStation.panelW2'),10);if(w>0)d.style.setProperty('--panel-w',w+'px');}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&family=Secular+One&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -32,7 +32,7 @@ const w=parseInt(ls.getItem('hwStation.panelW'),10);if(w>0)d.style.setProperty('
   --display:"Secular One","Rubik",system-ui,sans-serif;
   --body:"Rubik",system-ui,"Segoe UI",Arial,sans-serif;
   --mono:"JetBrains Mono",ui-monospace,Consolas,"Courier New",monospace;
-  --ui-zoom:1; --panel-w:480px;
+  --ui-zoom:1; --panel-w:calc(50vw - 7px);
   color-scheme:dark;
 }
 html[data-skin="light"]{
@@ -3039,14 +3039,14 @@ $('fontDown').onclick=()=>applyZoom(zoomIdx-1);
 $('fontUp').onclick=()=>applyZoom(zoomIdx+1);
 
 /* ---------- draggable border between the panel and the station ---------- */
-const PANEL_DEFAULT=480, appEl=document.querySelector('.app'), splitEl=$('splitter');
-let panelW=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--panel-w'),10)||PANEL_DEFAULT;
+const appEl=document.querySelector('.app'), splitEl=$('splitter'), panelDefault=()=>(appEl.clientWidth-14)/2;
+let panelW=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--panel-w'),10)||panelDefault();
 function setPanelW(w,saveIt){
   const max=Math.max(340,appEl.clientWidth-300);
   panelW=Math.round(Math.min(max,Math.max(340,w)));
   document.documentElement.style.setProperty('--panel-w',panelW+'px');
   splitEl.setAttribute('aria-valuenow',panelW);
-  if(saveIt) try{ localStorage.setItem('hwStation.panelW',panelW); }catch(e){}
+  if(saveIt) try{ localStorage.setItem('hwStation.panelW2',panelW); }catch(e){}
 }
 splitEl.addEventListener('pointerdown',e=>{
   e.preventDefault(); splitEl.setPointerCapture(e.pointerId); splitEl.classList.add('drag'); document.body.classList.add('resizing');
@@ -3055,7 +3055,7 @@ splitEl.addEventListener('pointerdown',e=>{
   const up=()=>{ splitEl.classList.remove('drag'); document.body.classList.remove('resizing'); splitEl.removeEventListener('pointermove',move); splitEl.removeEventListener('pointerup',up); splitEl.removeEventListener('pointercancel',up); setPanelW(panelW,true); };
   splitEl.addEventListener('pointermove',move); splitEl.addEventListener('pointerup',up); splitEl.addEventListener('pointercancel',up);
 });
-splitEl.addEventListener('dblclick',()=>setPanelW(PANEL_DEFAULT,true));
+splitEl.addEventListener('dblclick',()=>setPanelW(panelDefault(),true));
 splitEl.addEventListener('keydown',e=>{ const step=e.shiftKey?80:24; if(e.key==='ArrowLeft'){ e.preventDefault(); setPanelW(panelW+step,true); } else if(e.key==='ArrowRight'){ e.preventDefault(); setPanelW(panelW-step,true); } });
 addEventListener('resize',()=>setPanelW(panelW,false));
 
