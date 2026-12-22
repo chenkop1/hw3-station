@@ -880,7 +880,7 @@ function parseProgram(code){
   raw.forEach((r,idx)=>{ const s=stripComment(r); if(!s.trim()) return; L.push({no:idx+1,indent:s.match(/^ */)[0].length,text:s.trim()}); });
   let i=0;
   if(L.length&&L[0].indent>0) throw err(L[0].no,'השורה הראשונה לא צריכה להיות מוזחת. מחקו את הרווחים שבתחילתה.','IndentationError');
-  const firstWord=t=>(t.match(/^[A-Za-z_]+/)||[''])[0];
+  const firstWord=t=>(t.match(/^[A-Za-z_][A-Za-z0-9_]*/)||[''])[0];
   function block(indent){
     const out=[];
     while(i<L.length){
