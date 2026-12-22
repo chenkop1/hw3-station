@@ -1926,8 +1926,8 @@ const acEl=$('ac'), editorEl=$('editor');
 let edH=0; try{ edH=parseInt(localStorage.getItem('hwStation.edH'),10)||0; }catch(e){}
 (()=>{ const h=document.createElement('div'); h.className='ed-resize'; h.title='גררו כדי לשנות את גובה חלון הקוד (לחיצה כפולה מחזירה לגובה הרגיל)'; h.setAttribute('role','separator'); h.setAttribute('aria-orientation','horizontal'); h.innerHTML='<span></span>'; editorEl.after(h);
   h.addEventListener('pointerdown',e=>{ e.preventDefault(); h.setPointerCapture(e.pointerId); h.classList.add('drag'); document.body.classList.add('resizing-v');
-    const y0=e.clientY, h0=editorEl.getBoundingClientRect().height;
-    const move=ev=>{ edH=Math.round(Math.min(1200,Math.max(120,h0+ev.clientY-y0))); editorEl.style.height=edH+'px'; };
+    const y0=e.clientY, h0=parseFloat(getComputedStyle(editorEl).height)||editorEl.offsetHeight, z=(editorEl.getBoundingClientRect().height/h0)||1;
+    const move=ev=>{ edH=Math.round(Math.min(1200,Math.max(120,h0+(ev.clientY-y0)/z))); editorEl.style.height=edH+'px'; };
     const up=()=>{ h.classList.remove('drag'); document.body.classList.remove('resizing-v'); h.removeEventListener('pointermove',move); h.removeEventListener('pointerup',up); h.removeEventListener('pointercancel',up); try{ localStorage.setItem('hwStation.edH',edH); }catch(e){} };
     h.addEventListener('pointermove',move); h.addEventListener('pointerup',up); h.addEventListener('pointercancel',up); });
   h.addEventListener('dblclick',()=>{ edH=0; editorEl.style.height=''; try{ localStorage.removeItem('hwStation.edH'); }catch(e){} }); })();
