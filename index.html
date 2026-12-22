@@ -1533,10 +1533,10 @@ print(x, y)
 `,
      inputs:['x','y'], fill:[{key:'out',label:'פלט',type:'out'}],
      rows:[['7','3'],['4','4'],['3','12'],['5','7']] },
-   { id:'q10b', kind:'mcq', label:'ב', q:`האם יש קלט שעבורו יודפסו גם ${C('A')} וגם ${C('B')}?`, codeRef:'q10',
+   { id:'q10b', kind:'mcq', noExplain:true, label:'ב', q:`האם יש קלט שעבורו יודפסו גם ${C('A')} וגם ${C('B')}?`, codeRef:'q10',
      options:[`כן, למשל כש-${C('x')} שווה ל-${C('y')}`,`לא, כי ${C('elif')} נבדק רק אם התנאי של ה-${C('if')} שלפניו היה False`,`כן, אם ${C('x')} גדול מ-${C('y')} פי 2`,`לא, כי ${C('B')} אף פעם לא מודפס`], correct:1, explainPrompt:'הסבירו במילים שלכם:',
      why:'if, elif ו-else הם שרשרת אחת: בכל ריצה מתבצע לכל היותר ענף אחד מהם. אם x > y, מודפס A ושאר השרשרת מדולגת. ה-elif נבדק רק כשהתנאי x > y יצא False.' },
-   { id:'q10c', kind:'mcq', label:'ג', q:`האם יש קלט שעבורו יודפס ${C('C 1')}?`, codeRef:'q10',
+   { id:'q10c', kind:'mcq', noExplain:true, label:'ג', q:`האם יש קלט שעבורו יודפס ${C('C 1')}?`, codeRef:'q10',
      options:[`כן, למשל ${C('x=3')}, ${C('y=3')}`,`כן, למשל ${C('x=5')}, ${C('y=6')}`,`לא. כדי להגיע ל-${C('C')} צריך ${C('x < y')}, אבל ${C('C 1')} אומר ש-${C('y')} שווה ל-${C('x')}`,`לא, כי אי אפשר להגיע ל-${C('else')} החיצוני`], correct:2, explainPrompt:'הסבירו במילים שלכם:',
      why:'כדי להגיע ל-C צריך ש-x > y ו-x == y יצאו False, כלומר x < y. כדי שיודפס C 1 צריך ש-y % x == 0 וגם y // x == 1, וזה קורה רק כש-y == x. אי אפשר שגם x < y וגם y == x.' }
   ]},
@@ -1572,7 +1572,7 @@ if grade > 55:
 else:
     print('fail')
 `,
-     mcq:{q:'מה הבאג?',options:[`צריך ${C('<')} במקום ${C('>')}`,`צריך ${C('>=')} במקום ${C('>')}, אחרת ציון 55 בדיוק נכשל`,`חסר ${C('elif')}`,`צריך ${C('float')} במקום ${C('int')}`],correct:1},
+     mcq:{noExplain:true,q:'מה הבאג?',options:[`צריך ${C('<')} במקום ${C('>')}`,`צריך ${C('>=')} במקום ${C('>')}, אחרת ציון 55 בדיוק נכשל`,`חסר ${C('elif')}`,`צריך ${C('float')} במקום ${C('int')}`],correct:1},
      finder:{fields:['grade'],spec:i=>(+i[0]>=55?'pass':'fail')},
      tests:[T([55],'pass'),T([54],'fail'),T([90],'pass'),T([0],'fail'),T([56],'pass')] },
    { id:'q12b', prompts:['num='], kind:'bug', label:'ב', goal:`התוכנית צריכה להדפיס ${C('even')} אם המספר זוגי, ואחרת ${C('odd')}.`,
@@ -1582,7 +1582,7 @@ if num % 2 = 0:
 else:
     print('odd')
 `,
-     mcq:{q:'מה הבאג?',options:[`צריך ${C('num % 2 == 1')}`,`בתנאי כתוב ${C('=')} (השמה) במקום ${C('==')} (השוואה), ולכן התוכנית בכלל לא רצה`,`צריך ${C('num / 2')} במקום ${C('num % 2')}`,`חסרות נקודתיים אחרי ${C('else')}`],correct:1},
+     mcq:{noExplain:true,q:'מה הבאג?',options:[`צריך ${C('num % 2 == 1')}`,`בתנאי כתוב ${C('=')} (השמה) במקום ${C('==')} (השוואה), ולכן התוכנית בכלל לא רצה`,`צריך ${C('num / 2')} במקום ${C('num % 2')}`,`חסרות נקודתיים אחרי ${C('else')}`],correct:1},
      finder:null, finderNote:'בסעיף הזה התוכנית בכלל לא רצה: פייתון עוצר כבר לפני הריצה בגלל שגיאת כתיבה (SyntaxError). אין צורך למצוא קלט.',
      tests:[T([4],'even'),T([7],'odd'),T([0],'even'),T([-3],'odd')] },
    { id:'q12c', prompts:['score='], kind:'bug', label:'ג', goal:`התוכנית צריכה להדפיס ציון באותיות: 90 ומעלה ${C('A')}, 75 ומעלה ${C('B')}, 60 ומעלה ${C('C')}, ומתחת ל-60 ${C('F')}.`,
@@ -1596,7 +1596,7 @@ elif score >= 90:
 else:
     print('F')
 `,
-     mcq:{q:'מה הבאג?',options:[`צריך ${C('>')} במקום ${C('>=')}`,`סדר התנאים הפוך: כל ציון מעל 75 הוא גם מעל 60, ולכן התנאי הראשון תמיד "תופס" אותו ו-A ו-B לעולם לא מודפסים`,`חסר ${C('else')} בסוף`,`צריך ${C('if')} במקום כל ${C('elif')}`],correct:1},
+     mcq:{noExplain:true,q:'מה הבאג?',options:[`צריך ${C('>')} במקום ${C('>=')}`,`סדר התנאים הפוך: כל ציון מעל 75 הוא גם מעל 60, ולכן התנאי הראשון תמיד "תופס" אותו ו-A ו-B לעולם לא מודפסים`,`חסר ${C('else')} בסוף`,`צריך ${C('if')} במקום כל ${C('elif')}`],correct:1},
      finder:{fields:['score'],spec:i=>{const s=+i[0]; return s>=90?'A':s>=75?'B':s>=60?'C':'F';}},
      tests:[T([95],'A'),T([90],'A'),T([80],'B'),T([75],'B'),T([65],'C'),T([60],'C'),T([59],'F'),T([0],'F')] },
    { id:'q12d', prompts:['num='], kind:'bug', label:'ד', goal:`התוכנית צריכה להדפיס רק אחת מהמילים ${C('positive')}, ${C('negative')} או ${C('zero')}.`,
@@ -1608,7 +1608,7 @@ if num < 0:
 else:
     print('zero')
 `,
-     mcq:{q:'מה הבאג?',options:[`צריך ${C('>=')} במקום ${C('>')}`,`ה-${C('if')} השני צריך להיות ${C('elif')}: עכשיו אלה שתי שרשראות נפרדות, ולמספר חיובי מודפסים גם positive וגם zero`,`חסר ${C('else')} אחרי ה-${C('if')} הראשון`,`צריך ${C('float')} במקום ${C('int')}`],correct:1},
+     mcq:{noExplain:true,q:'מה הבאג?',options:[`צריך ${C('>=')} במקום ${C('>')}`,`ה-${C('if')} השני צריך להיות ${C('elif')}: עכשיו אלה שתי שרשראות נפרדות, ולמספר חיובי מודפסים גם positive וגם zero`,`חסר ${C('else')} אחרי ה-${C('if')} הראשון`,`צריך ${C('float')} במקום ${C('int')}`],correct:1},
      finder:{fields:['num'],spec:i=>{const n=+i[0]; return n>0?'positive':n<0?'negative':'zero';}},
      tests:[T([5],'positive'),T([-3],'negative'),T([0],'zero'),T([100],'positive')] },
    { id:'q12e', prompts:['age='], kind:'bug', label:'ה', goal:`בקולנוע יש הנחה לילדים מתחת לגיל 12 ולאזרחים ותיקים מגיל 65 ומעלה. התוכנית צריכה להדפיס ${C('discount')} למי שמקבל הנחה, ואחרת ${C('full price')}.`,
@@ -1618,7 +1618,7 @@ if age < 12 and age >= 65:
 else:
     print('full price')
 `,
-     mcq:{q:'מה הבאג?',options:[`צריך ${C('<=')} במקום ${C('<')}`,`צריך ${C('or')} במקום ${C('and')}: אף גיל לא יכול להיות גם מתחת ל-12 וגם 65 ומעלה, ולכן אף אחד לא מקבל הנחה`,`צריך ${C('not')} לפני התנאי`,`צריך להחליף בין ${C('discount')} ל-${C('full price')}`],correct:1},
+     mcq:{noExplain:true,q:'מה הבאג?',options:[`צריך ${C('<=')} במקום ${C('<')}`,`צריך ${C('or')} במקום ${C('and')}: אף גיל לא יכול להיות גם מתחת ל-12 וגם 65 ומעלה, ולכן אף אחד לא מקבל הנחה`,`צריך ${C('not')} לפני התנאי`,`צריך להחליף בין ${C('discount')} ל-${C('full price')}`],correct:1},
      finder:{fields:['age'],spec:i=>{const a=+i[0]; return (a<12||a>=65)?'discount':'full price';}},
      tests:[T([8],'discount'),T([70],'discount'),T([30],'full price'),T([12],'full price'),T([65],'discount'),T([11],'discount'),T([64],'full price')] },
    { id:'q12f', prompts:['password='], kind:'bug', label:'ו', goal:`אם הסיסמה נכונה (${C('abc123')}), התוכנית צריכה להדפיס ${C('welcome')}. אם היא שגויה, התוכנית צריכה להדפיס ${C('wrong password')} ובשורה הבאה ${C('try again')}.`,
@@ -1629,7 +1629,7 @@ else:
     print('wrong password')
 print('try again')
 `,
-     mcq:{q:'מה הבאג?',options:[`צריך ${C('!=')} במקום ${C('==')}`,`השורה האחרונה לא מוזחת, ולכן היא לא חלק מה-${C('else')} ומודפסת תמיד, גם כשהסיסמה נכונה`,`הסיסמה צריכה להיות בלי מרכאות`,`צריך ${C('int(input())')}`],correct:1},
+     mcq:{noExplain:true,q:'מה הבאג?',options:[`צריך ${C('!=')} במקום ${C('==')}`,`השורה האחרונה לא מוזחת, ולכן היא לא חלק מה-${C('else')} ומודפסת תמיד, גם כשהסיסמה נכונה`,`הסיסמה צריכה להיות בלי מרכאות`,`צריך ${C('int(input())')}`],correct:1},
      finder:{fields:['password'],spec:i=>(i[0]==='abc123'?'welcome':'wrong password\ntry again')},
      tests:[T(['abc123'],'welcome'),T(['xyz'],'wrong password\ntry again'),T(['ABC123'],'wrong password\ntry again')] }
   ]},
@@ -1857,7 +1857,8 @@ let marks={}, runView=false;
 const save=()=>store.set(state);
 
 /* ---------- done logic ---------- */
-function mcqOk(id,mcqDef){ const m=state.mcq[id]; return !!m&&!!m.checked&&m.choice===mcqDef.correct&&(m.text||'').trim().length>=MIN_EXPLAIN; }
+const explainOk=(def,m)=>def.noExplain||((m&&m.text)||'').trim().length>=MIN_EXPLAIN;
+function mcqOk(id,mcqDef){ const m=state.mcq[id]; return !!m&&!!m.checked&&m.choice===mcqDef.correct&&explainOk(mcqDef,m); }
 function taskDone(t){
   if(t.kind==='mcq') return mcqOk(t.id,t);
   if(t.kind==='bug') return mcqOk(t.id,t.mcq)&&(!t.finder||!!(state.finder[t.id]&&state.finder[t.id].found))&&!!state.done[t.id+':fix'];
@@ -2593,24 +2594,24 @@ function mcqWidget(container,id,def,onChange){
   const st=state.mcq[id]||{};
   const codeHtml=def.codeRef?`<pre class="mcq-code">${hlBlock(TASKS[def.codeRef].code)}</pre>`:'';
   container.innerHTML=`${def.q?`<h3>${def.q}</h3>`:''}${codeHtml}<div class="opts" role="radiogroup">${def.options.map((o,k)=>`<button type="button" class="opt" role="radio" data-k="${k}"><span class="mk">${'אבגד'[k]}</span><span>${o}</span></button>`).join('')}</div>
-   <div class="explain"><label for="ex-${id}">${def.explainPrompt||'הסבירו במילים שלכם:'}</label><textarea id="ex-${id}" placeholder="כתבו כאן הסבר קצר (לפחות ${MIN_EXPLAIN} תווים)"></textarea><div class="cnt"></div></div>
+   ${def.noExplain?'':`<div class="explain"><label for="ex-${id}">${def.explainPrompt||'הסבירו במילים שלכם:'}</label><textarea id="ex-${id}" placeholder="כתבו כאן הסבר קצר (לפחות ${MIN_EXPLAIN} תווים)"></textarea><div class="cnt"></div></div>`}
    <div class="row-actions"><button type="button" class="btn primary" data-a="check">✔ בדיקת התשובה</button></div><div class="fb" hidden></div>`;
-  const ta=container.querySelector('textarea'), cnt=container.querySelector('.cnt'), fb=container.querySelector('.fb');
-  ta.value=st.text||'';
+  const ta=container.querySelector('.explain textarea'), cnt=container.querySelector('.cnt')||{}, fb=container.querySelector('.fb');
+  if(ta) ta.value=st.text||'';
   const paint=(checked)=>{
     const s=state.mcq[id]||{};
     container.querySelectorAll('.opt').forEach(b=>{ const k=+b.dataset.k; b.classList.toggle('sel',s.choice===k); b.classList.remove('right','wrong'); b.setAttribute('aria-checked',s.choice===k);
       if(s.checked&&s.choice===k) b.classList.add(k===def.correct?'right':'wrong'); });
-    const len=(s.text||'').trim().length; cnt.textContent=len>=MIN_EXPLAIN?'✓ ההסבר נשמר':`${len}/${MIN_EXPLAIN} תווים`;
+    const len=def.noExplain?MIN_EXPLAIN:(s.text||'').trim().length; cnt.textContent=len>=MIN_EXPLAIN?'✓ ההסבר נשמר':`${len}/${MIN_EXPLAIN} תווים`;
     if(!s.checked){ fb.hidden=true; return; }
     fb.hidden=false;
     if(s.choice!==def.correct){ fb.className='fb bad'; fb.innerHTML='✗ זו לא התשובה הנכונה. קראו שוב את הקוד או את השאלה, ונסו תשובה אחרת.'; }
     else if(len<MIN_EXPLAIN){ fb.className='fb info'; fb.innerHTML='✓ התשובה נכונה! עכשיו כתבו הסבר קצר במילים שלכם, כדי שהמורה יראה שהבנתם.'; }
-    else { fb.className='fb ok'; fb.innerHTML='✓ נכון, וההסבר שלכם נשמר.'+(def.why?`<br><b>הסבר מלא:</b> ${esc(def.why)}`:'')+(container.dataset.next?'<div class="row-actions" style="margin-top:10px"><button type="button" class="btn primary" data-a="next">לסעיף הבא ←</button></div>':'');
+    else { fb.className='fb ok'; fb.innerHTML=(def.noExplain?'✓ נכון!':'✓ נכון, וההסבר שלכם נשמר.')+(def.why?`<br><b>הסבר מלא:</b> ${esc(def.why)}`:'')+(container.dataset.next?'<div class="row-actions" style="margin-top:10px"><button type="button" class="btn primary" data-a="next">לסעיף הבא ←</button></div>':'');
       const nb=fb.querySelector('[data-a="next"]'); if(nb) nb.onclick=()=>{ const nx=nextTarget(); if(nx) nx(); else nextModal('',''); }; }
   };
   container.querySelector('.opts').addEventListener('click',e=>{ const b=e.target.closest('.opt'); if(!b) return; const s=state.mcq[id]=Object.assign({},state.mcq[id]||{}); s.choice=+b.dataset.k; s.checked=false; save(); paint(); onChange&&onChange(); });
-  ta.addEventListener('input',()=>{ const s=state.mcq[id]=Object.assign({},state.mcq[id]||{}); s.text=ta.value; save(); const was=s.checked; paint(); if(was) onChange&&onChange(); });
+  if(ta) ta.addEventListener('input',()=>{ const s=state.mcq[id]=Object.assign({},state.mcq[id]||{}); s.text=ta.value; save(); const was=s.checked; paint(); if(was) onChange&&onChange(); });
   container.querySelector('[data-a="check"]').onclick=()=>{
     const s=state.mcq[id]=Object.assign({},state.mcq[id]||{});
     if(s.choice===undefined){ fb.hidden=false; fb.className='fb info'; fb.textContent='בחרו קודם תשובה.'; return; }
@@ -2626,7 +2627,7 @@ function renderMcqCard(){
     refreshStatus();
     if(!doneBefore&&taskDone(t)){
       doneBefore=true; if(qStatus(Q)==='done') ST.celebrate&&ST.celebrate(qi);
-      if(checked) setTimeout(()=>nextModal(qStatus(Q)==='done'?'המודול תוקן! 🎉':'הסעיף הושלם! ✓','עניתם נכון וכתבתם הסבר.'),350);
+      if(checked) setTimeout(()=>nextModal(qStatus(Q)==='done'?'המודול תוקן! 🎉':'הסעיף הושלם! ✓',t.noExplain?'עניתם נכון.':'עניתם נכון וכתבתם הסבר.'),350);
     } else if(!taskDone(t)) doneBefore=false;
   });
 }
@@ -2694,7 +2695,7 @@ function renderBug(){
   const t=task, card=$('bugCard'); card.hidden=false;
   const s1=mcqOk(t.id,t.mcq), f=state.finder[t.id]||{}, s2=!t.finder||!!f.found, s3=!!state.done[t.id+':fix'];
   card.innerHTML=`<div class="subq" style="margin-bottom:10px"><b>המטרה:</b> ${t.goal}</div><div class="steps3">
-   <div class="bstep${s1?' done':''}" id="bs1"><h4><span class="n">${s1?'✓':'1'}</span>מצאו את הבאג והסבירו אותו</h4><div id="bugMcq"></div></div>
+   <div class="bstep${s1?' done':''}" id="bs1"><h4><span class="n">${s1?'✓':'1'}</span>מצאו את הבאג</h4><div id="bugMcq"></div></div>
    <div class="bstep${s2?' done':''}" id="bs2"><h4><span class="n">${s2?'✓':'2'}</span>מצאו קלט שעבורו התוכנית טועה</h4><div id="bugFinder"></div></div>
    <div class="bstep${s3?' done':''}" id="bs3"><h4><span class="n">${s3?'✓':'3'}</span>תקנו את הקוד שבעורך ולחצו על "בדיקה"</h4><p class="muted" style="margin:0">${s3?'כל הבדיקות עברו ✓':'הקוד עם הבאג כבר נמצא בעורך שלמטה. אם התבלבלתם, "↺ קוד התחלתי" מחזיר אותו.'}</p></div></div>`;
   mcqWidget($('bugMcq'),t.id,t.mcq,()=>{ const was=$('bs1').classList.contains('done'); refreshStatus(); const now=mcqOk(t.id,t.mcq); if(now!==was){ $('bs1').classList.toggle('done',now); $('bs1').querySelector('.n').textContent=now?'✓':'1'; afterBugStep(); } });
@@ -2718,7 +2719,7 @@ function renderBug(){
     $('finderGo').onclick=go; fd.querySelectorAll('input').forEach(x=>x.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); go(); } }));
   }
 }
-function afterBugStep(){ if(taskDone(task)){ refreshStatus(); if(qStatus(Q)==='done') ST.celebrate&&ST.celebrate(qi); setTimeout(()=>nextModal(qStatus(Q)==='done'?'המודול תוקן! 🎉':'הסעיף הושלם! ✓','מצאתם את הבאג, הסברתם אותו ותיקנתם את הקוד.'),300); } }
+function afterBugStep(){ if(taskDone(task)){ refreshStatus(); if(qStatus(Q)==='done') ST.celebrate&&ST.celebrate(qi); setTimeout(()=>nextModal(qStatus(Q)==='done'?'המודול תוקן! 🎉':'הסעיף הושלם! ✓','מצאתם את הבאג ותיקנתם את הקוד.'),300); } }
 
 /* ---------- beautify / restore ---------- */
 function replaceCode(next){
@@ -2950,9 +2951,9 @@ function buildWordDoc(D){
         t.options.forEach((o,k)=>out.push(P([he('אבגד'[k]+'. ',{bold:true}),...inlineRuns(new DOMParser().parseFromString('<div>'+o+'</div>','text/html').body.firstChild,{},[]).filter(Boolean)],{indent:360,after:40})));
         const m=state.mcq[t.id]||{};
         out.push(P([he('התשובה שלי: ',{bold:true}),he(m.choice===undefined?'(לא נענתה)':'אבגד'[m.choice]+'. '+plain(t.options[m.choice]||''))],{before:80}));
-        out.push(label(t.explainPrompt||'ההסבר שלי:'));
-        out.push(P([he((m.text||'').trim()||'(לא נכתב הסבר)',{color:(m.text||'').trim()?undefined:'8A8A8A'})]));
-        out.push(status(taskDone(t),taskDone(t)?'נכון, עם הסבר':'לא הושלם'));
+        if(!t.noExplain){ out.push(label(t.explainPrompt||'ההסבר שלי:'));
+        out.push(P([he((m.text||'').trim()||'(לא נכתב הסבר)',{color:(m.text||'').trim()?undefined:'8A8A8A'})])); }
+        out.push(status(taskDone(t),taskDone(t)?(t.noExplain?'נכון':'נכון, עם הסבר'):'לא הושלם'));
       } else if(t.kind==='trace'){
         out.push(...codeBlock(t.code));
         const tr=state.trace[t.id]||{rows:[]}, cols=[...t.inputs.map(n=>'קלט '+n),...t.fill.map(f=>f.label)];
@@ -2967,7 +2968,7 @@ function buildWordDoc(D){
         out.push(label('הקוד עם הבאג:')); out.push(...codeBlock(t.starter));
         const m=state.mcq[t.id]||{}, f=state.finder[t.id]||{};
         out.push(P([he('מה הבאג (התשובה שלי): ',{bold:true}),he(m.choice===undefined?'(לא נענתה)':plain(t.mcq.options[m.choice]||''))]));
-        out.push(P([he('ההסבר שלי: ',{bold:true}),he((m.text||'').trim()||'(לא נכתב הסבר)')]));
+        if(!t.mcq.noExplain) out.push(P([he('ההסבר שלי: ',{bold:true}),he((m.text||'').trim()||'(לא נכתב הסבר)')]));
         if(t.finder) out.push(P([he('קלט שבו התוכנית טועה: ',{bold:true}),f.found?mono((f.foundVals||f.vals||[]).join(', ')):he('(לא נמצא)')]));
         const code=state.code[t.id];
         out.push(label('הקוד המתוקן שלי:'));
@@ -3031,11 +3032,11 @@ function showReport(s,savedAt){
         if(t.kind==='bug'){
           const m=s.mcq[t.id]||{}, mOk=m.choice===t.mcq.correct, f=s.finder[t.id]||{};
           extra=`<p>מה הבאג: ${m.choice===undefined?tag(null,'לא נענה'):tag(mOk,mOk?'נכון':'לא נכון')} · מציאת קלט: ${t.finder?(f.found?tag(true,'נמצא: '+esc((f.foundVals||f.vals||[]).join(', '))):tag(false,'לא נמצא')):tag(null,'לא נדרש')}</p>${m.text?`<p class="expl">${esc(m.text)}</p>`:''}`;
-          ok=fixOk&&mOk&&(m.text||'').trim().length>=MIN_EXPLAIN&&(!t.finder||f.found);
+          ok=fixOk&&mOk&&explainOk(t.mcq,m)&&(!t.finder||f.found);
         } else ok=fixOk;
         html=`${extra}<p>${code.trim()?`בדיקות: ${tag(pass===t.tests.length,pass+'/'+t.tests.length)}`:tag(false,'לא נכתב קוד')}${err?' '+tag(false,'שגיאת כתיבה'):''}${real?' <span class="tag star">🐍 עבר בפייתון האמיתי</span>':''} ${reqs.map(r=>tag(r.ok,esc(r.text))).join(' ')} ${bonus?'<span class="tag star">★ בונוס</span>':''}</p>${code.trim()?`<pre>${esc(code)}</pre>`:''}`;
       } else if(t.kind==='mcq'){
-        const m=s.mcq[t.id]||{}; const right=m.choice===t.correct; ok=right&&(m.text||'').trim().length>=MIN_EXPLAIN;
+        const m=s.mcq[t.id]||{}; const right=m.choice===t.correct; ok=right&&explainOk(t,m);
         html=`<p>${m.choice===undefined?tag(null,'לא נענה'):`תשובה: ${'אבגד'[m.choice]||'?'} ${tag(right,right?'נכון':'לא נכון')}`}${m.attempts?` <span class="muted">(${m.attempts} ניסיונות)</span>`:''}</p>${m.text?`<p class="expl">${esc(m.text)}</p>`:'<p class="muted">לא נכתב הסבר</p>'}`;
       } else if(t.kind==='trace'){
         const exp=traceExpected(t), tr=s.trace[t.id]||{rows:[]}; let cnt=0;
