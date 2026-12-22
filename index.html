@@ -424,6 +424,11 @@ details.e-steps summary:hover{color:var(--text)}
   .rep-q,.rep-sum div{break-inside:avoid;border-color:#bbb}
 }
 
+.ed-resize{height:12px;cursor:row-resize;display:grid;place-items:center;background:var(--ed-bar);border-top:1px solid var(--line);touch-action:none}
+.ed-resize span{width:56px;height:4px;border-radius:3px;background:var(--line-strong);transition:background .15s,width .15s}
+.ed-resize:hover span,.ed-resize.drag span{background:var(--accent);width:80px}
+body.resizing-v{cursor:row-resize;user-select:none}
+
 </style>
 </head>
 <body>
@@ -1918,6 +1923,14 @@ function insertText(t){
 function deleteSel(){ acSuppress=true; let ok=false; try{ok=document.execCommand('delete');}catch(e){} if(!ok){codeEl.setRangeText('',codeEl.selectionStart,codeEl.selectionEnd,'end'); codeEl.dispatchEvent(new Event('input'));} acSuppress=false; }
 /* autocomplete */
 const acEl=$('ac'), editorEl=$('editor');
+let edH=0; try{ edH=parseInt(localStorage.getItem('hwStation.edH'),10)||0; }catch(e){}
+(()=>{ const h=document.createElement('div'); h.className='ed-resize'; h.title='גררו כדי לשנות את גובה חלון הקוד (לחיצה כפולה מחזירה לגובה הרגיל)'; h.setAttribute('role','separator'); h.setAttribute('aria-orientation','horizontal'); h.innerHTML='<span></span>'; editorEl.after(h);
+  h.addEventListener('pointerdown',e=>{ e.preventDefault(); h.setPointerCapture(e.pointerId); h.classList.add('drag'); document.body.classList.add('resizing-v');
+    const y0=e.clientY, h0=editorEl.getBoundingClientRect().height;
+    const move=ev=>{ edH=Math.round(Math.min(1200,Math.max(120,h0+ev.clientY-y0))); editorEl.style.height=edH+'px'; };
+    const up=()=>{ h.classList.remove('drag'); document.body.classList.remove('resizing-v'); h.removeEventListener('pointermove',move); h.removeEventListener('pointerup',up); h.removeEventListener('pointercancel',up); try{ localStorage.setItem('hwStation.edH',edH); }catch(e){} };
+    h.addEventListener('pointermove',move); h.addEventListener('pointerup',up); h.addEventListener('pointercancel',up); });
+  h.addEventListener('dblclick',()=>{ edH=0; editorEl.style.height=''; try{ localStorage.removeItem('hwStation.edH'); }catch(e){} }); })();
 const AC_STATIC=[
   {word:'int(input())',ins:'int(input())',back:2,kind:'קלט של מספר שלם',cls:'f'},
   {word:'float(input())',ins:'float(input())',back:2,kind:'קלט של מספר עשרוני',cls:'f'},
@@ -2118,7 +2131,7 @@ function loadTask(k){
   $('fileName').textContent=kind==='trace'?'trace.py':kind==='bug'?'buggy.py':`q${Q.id}.py`;
   if(codeLike) codeEl.value=state.code[task.id]!=null?state.code[task.id]:(task.starter||'');
   else if(kind==='trace') codeEl.value=task.code;
-  editorEl.style.height=kind==='trace'?Math.min(320,codeEl.value.split('\n').length*22+28)+'px':'';
+  editorEl.style.height=kind==='trace'?Math.min(320,codeEl.value.split('\n').length*22+28)+'px':(edH?edH+'px':'');
   marks={}; runView=false; hideErr(); renderOverlay(); codeEl.scrollTop=0; syncScroll();
   renderReqs();
   if(kind==='mcq') renderMcqCard();
