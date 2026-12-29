@@ -1358,10 +1358,11 @@ function snapshot(env){ const o={}; for(const k of Object.keys(env)) if(!isMod(e
 
 /* names, keywords and features the code uses (for "must use / must not use" requirements) */
 function analyze(code){
-  const names=new Set(), ops=new Set(); let ternary=false, ast=null;
+  const names=new Set(), ops=new Set(); let ternary=false, ternaryCalc=false, ifStmts=0, ast=null;
+  const hasArith=e=>{ let f=false; const w=n=>{ if(!n||typeof n!=='object'||f) return; if(n.t==='bin') f=true; else for(const k of Object.keys(n)) w(n[k]); }; w(e); return f; };
   code.split('\n').forEach((r,k)=>{ try{ tokenize(stripComment(r).trim(),k+1).forEach(t=>{ if(t.t==='name') names.add(t.v); else if(t.t==='op') ops.add(t.v); }); }catch(e){} });
   try{ ast=parseProgram(code); }catch(e){}
-  const walk=n=>{ if(!n||typeof n!=='object') return; if(Array.isArray(n)){ n.forEach(walk); return; } if(n.t==='ifexp') ternary=true; for(const k of Object.keys(n)) if(k!=='vars') walk(n[k]); };
+  const walk=n=>{ if(!n||typeof n!=='object') return; if(Array.isArray(n)){ n.forEach(walk); return; } if(n.t==='ifexp'){ ternary=true; if(hasArith(n.a)&&hasArith(n.b)) ternaryCalc=true; } if(n.t==='if') ifStmts++; for(const k of Object.keys(n)) if(k!=='vars') walk(n[k]); };
   let badInput=0, inputs=0;
   const walk2=n=>{ if(!n||typeof n!=='object') return; if(Array.isArray(n)){ n.forEach(walk2); return; }
     if(n.t==='call'&&n.f&&n.f.t==='name'&&n.f.n==='input'){ inputs++; const a0=n.args[0]; const ok=a0&&((a0.t==='lit'&&typeof a0.v==='string'&&a0.v.trim()!=='')||(a0.t==='fstr'&&a0.parts.length)); if(!ok) badInput++; }
@@ -1369,7 +1370,22 @@ function analyze(code){
   if(ast) walk2(ast);
   else { const src=code.split('\n').map(stripComment).join('\n'); const all=src.match(/\binput\s*\(/g)||[]; inputs=all.length; badInput=(src.match(/\binput\s*\(\s*\)/g)||[]).length; }
   walk(ast);
-  return {names,ops,ternary,parsed:!!ast,inputs,badInput,mixed:ast?implicitMix(ast):[]};
+  return {names,ops,ternary,ternaryCalc,ifStmts,parsed:!!ast,inputs,badInput,mixed:ast?implicitMix(ast):[]};
+}
+
+/* true when some condition (if/elif or ternary) really decides: forcing it to always True, and separately to always False,
+   each makes at least one test fail. An if that changes nothing, such as if True: pass, does not count. */
+function decisiveIf(code,tests){
+  let prog; try{ prog=parseProgram(code); }catch(e){ return false; }
+  const holders=[];
+  const walk=n=>{ if(!n||typeof n!=='object') return; if(Array.isArray(n)){ n.forEach(walk); return; }
+    if(n.t==='if') n.branches.forEach(b=>holders.push(b)); if(n.t==='ifexp') holders.push(n);
+    for(const k of Object.keys(n)) if(k!=='vars') walk(n[k]); };
+  walk(prog);
+  const anyFails=()=>tests.some(tc=>{ const r=runProgram(prog,tc.in); return !!r.error||!compareOutput(r.stdout,tc.out).ok; });
+  return holders.some(h=>{ const keep=h.cond; let decides=true;
+    for(const v of [true,false]){ h.cond={t:'lit',v}; if(!anyFails()){ decides=false; break; } }
+    h.cond=keep; return decides; });
 }
 
 /* ----- beautifier: fixes spacing and indentation without changing what the code does ----- */
@@ -1445,7 +1461,7 @@ function compareOutput(actual,expected){
   return {ok,rows};
 }
 
-(typeof window!=='undefined'?window:globalThis).Py={parseProgram,runProgram,pyRepr,pyStr,truthy,formatCode,analyze,compareOutput,lineMatch,outLines,typeOf,tokenize,exprStr,isF,isT};
+(typeof window!=='undefined'?window:globalThis).Py={parseProgram,runProgram,pyRepr,pyStr,truthy,formatCode,analyze,decisiveIf,compareOutput,lineMatch,outLines,typeOf,tokenize,exprStr,isF,isT};
 })();
 
 </script>
@@ -1473,7 +1489,7 @@ const QUESTIONS=[
   story:`בית הספר "אחרון הבילויים" מזמין אוטובוסים לטיול השנתי של שכבה ט'. כתבו תוכנית הקולטת את מספר התלמידים בכל אחת משלוש הכיתות בשכבה, ומדפיסה כמה אוטובוסים צריך להזמין. בכל אוטובוס יש מקום ל-30 תלמידים. כל השכבה נוסעת יחד, כך שתלמידים מכיתות שונות יכולים לשבת באותו אוטובוס.`,
   note:`<b>הדרכה:</b> חשבו קודם כמה אוטובוסים <b>מלאים</b> צריך. אם נשארו תלמידים שלא מילאו אוטובוס שלם, צריך להזמין עוד אוטובוס אחד. את זה בדקו בעזרת תנאי.`,
   tasks:[{ id:'q4', prompts:['class1=', 'class2=', 'class3='], kind:'code', label:'קוד', starter:'',
-    require:[{name:'if',msg:'חובה להשתמש בתנאי (if)'}],
+    require:[{name:'if',real:true,msg:'חובה להשתמש בתנאי (if) שבאמת משפיע על התוצאה'}],
     hint:`${C('total // 30')} נותן את מספר האוטובוסים המלאים, ו-${C('total % 30')} נותן כמה תלמידים נשארו בלי מקום.`,
     tests:[T([32,28,35],'4',1),T([30,25,35],'3',1),T([30,30,30],'3'),T([1,0,0],'1'),T([10,10,11],'2'),T([20,20,20],'2'),T([0,0,0],'0'),T([29,29,29],'3')] }]},
 { id:4, module:'מפענח המראה', icon:'🪞', title:'פלינדרום',
@@ -1848,7 +1864,7 @@ window.Station=S;
 </script>
 <script>
 (function(){
-const {parseProgram,runProgram,pyRepr,pyStr,analyze,compareOutput,outLines,typeOf}=window.Py;
+const {parseProgram,runProgram,pyRepr,pyStr,analyze,decisiveIf,compareOutput,outLines,typeOf}=window.Py;
 const TW=window.TW, ST=window.Station;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -2101,13 +2117,13 @@ function scrollToLine(no){ const top=(no-1)*22; if(top<codeEl.scrollTop||top>cod
 /* ---------- requirements ---------- */
 function evalReqs(t,code){
   const a=analyze(code||''), out=[];
-  (t.require||[]).forEach(r=>out.push({text:r.msg,ok:a.names.has(r.name)}));
+  (t.require||[]).forEach(r=>{ const has=a.names.has(r.name), real=!r.real||(has&&decisiveIf(code||'',t.tests)); out.push({text:r.msg,ok:has&&real,notReal:has&&!real}); });
   (t.forbid||[]).forEach(r=>out.push({text:r.msg,ok:!a.names.has(r.name)}));
   if(t.parens||a.mixed.length) out.push({text:'כשמשלבים and ו-or, חובה לשים סוגריים',ok:!a.mixed.length,parens:true,mixed:a.mixed});
   out.push({codes:t.prompts,text:t.prompts?'הודעות הקלט בדיוק כמו בדוגמה:':"בכל input() כותבים הודעה למשתמש, למשל input('num1=')",ok:a.badInput===0,tip:true});
   return out;
 }
-function bonusMet(t,code){ if(!t.bonus) return false; const a=analyze(code||''); return t.bonus.check==='ternary'&&a.ternary; }
+function bonusMet(t,code){ if(!t.bonus) return false; const a=analyze(code||''); return t.bonus.check==='ternary'&&a.ternaryCalc&&a.ifStmts===0; }
 function renderReqs(){
   const box=$('reqs');
   if(task.kind!=='code'&&task.kind!=='bug'){ box.hidden=true; return; }
@@ -2419,7 +2435,12 @@ async function check(debug){
   runView=false; renderOverlay();
   finishCheck(good,tests.length);
 }
+function addRealIfExplain(broken){
+  if(!broken.some(x=>x.notReal)) return;
+  $('mText').insertAdjacentHTML('beforeend',`<span style="display:block;text-align:start;margin-top:10px;line-height:1.7">יש בקוד <code>if</code>, אבל הוא לא משפיע על התוצאה: גם אם התנאי שלו היה תמיד True, או תמיד False, התוכנית הייתה מדפיסה את אותן תשובות. בשאלה הזאת מחשבים כמה אוטובוסים <b>מלאים</b> צריך, ואז משתמשים ב-<code>if</code> כדי להחליט אם צריך להזמין עוד אוטובוס אחד.</span>`);
+}
 function addParensExplain(broken){
+  addRealIfExplain(broken);
   const r=broken.find(x=>x.parens); if(!r||!r.mixed.length) return;
   const m=r.mixed[0], lines=r.mixed.map(x=>x.line).join(', ');
   $('mText').insertAdjacentHTML('beforeend',`<span style="display:block;text-align:start;margin-top:10px;line-height:1.7">${r.mixed.length>1?'בשורות':'בשורה'} ${lines} יש ביטוי שמשלב <code>and</code> ו-<code>or</code> בלי סוגריים. בפייתון <code>and</code> מחושב לפני <code>or</code>, כמו שכפל מחושב לפני חיבור, ולכן פייתון קורא את הביטוי שלכם כך (את הסוגריים האדומים הוא הוסיף בעצמו):<br><code>${readAsHtml(m.readAs)}</code><br><br>למה זה חשוב? התנאי <code>x > 0 or y > 0 and z > 0</code> נקרא כמו <code>x > 0 or (y > 0 and z > 0)</code>, ולכן עבור x=5, y=0, z=-1 הוא יוצא True. אם התכוונתם "x או y חיובי, וגם z חיובי", צריך לכתוב <code>(x > 0 or y > 0) and z > 0</code>.<br><br>לכן כאן חובה לשים סוגריים בכל ביטוי שמשלב and ו-or, גם אם הפלט יצא נכון. שימו אותם סביב החלק שצריך להיבדק קודם.</span>`);
